@@ -21,11 +21,21 @@
         rel="stylesheet"
         href="style.css"
     >
+
+    <link rel="manifest" href="./manifest.json">
+
+    <meta name="theme-color" content="#0f172a">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <meta name="apple-mobile-web-app-status-bar-style"
+    content="black-translucent">
+
 </head>
 
 <body>
 
-<header class="topbar">
+<header id="appHeader" class="topbar">
 
     <div class="brand">
         <div class="brand-title">
@@ -35,6 +45,11 @@
         <div class="brand-subtitle">
             Daily Shop Collection
         </div>
+    </div>
+
+    <div class="account-actions">
+        <span id="userEmail" class="user-email"></span>
+        <button id="logoutBtn" class="btn logout-btn hidden" type="button">Sign out</button>
     </div>
 
     <div class="top-actions">
@@ -58,7 +73,27 @@
 </header>
 
 
-<main class="main-container">
+<section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+        <div class="auth-logo">📍</div>
+        <h1>Collection Route Manager</h1>
+        <p class="auth-subtitle">Sign in to sync your shops across devices</p>
+        <div class="auth-tabs">
+            <button id="loginTab" class="auth-tab active" type="button">Login</button>
+            <button id="registerTab" class="auth-tab" type="button">Create account</button>
+        </div>
+        <form id="authForm">
+            <label for="authEmail">Email</label>
+            <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+            <label for="authPassword">Password</label>
+            <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+            <button id="authSubmit" class="auth-submit" type="submit">Login</button>
+            <p id="authMessage" class="auth-message" role="status"></p>
+        </form>
+    </div>
+</section>
+
+<main id="appMain" class="main-container hidden">
 
     <!-- MAP -->
     <section class="map-section">
@@ -253,6 +288,9 @@
 <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
 </script>
+
+<!-- Supabase client -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <!-- Our JS -->
 <script src="app.js"></script>

@@ -569,3 +569,147 @@ textarea {
         border-top: 1px solid #263247;
     }
 }
+
+/* AUTHENTICATION */
+.hidden { display: none !important; }
+.account-actions { display:flex; align-items:center; gap:10px; }
+.user-email { color:#cbd5e1; font-size:13px; }
+.logout-btn { background:#475569; padding:10px 14px; }
+.auth-screen {
+    position:fixed;
+    inset:0;
+    z-index:6000;
+    display:flex; align-items:center; justify-content:center;
+    padding:20px; background:rgba(7,13,25,.97);
+}
+.auth-card {
+    width:min(420px,94vw); padding:28px; border-radius:16px;
+    background:#111827; border:1px solid #334155;
+    box-shadow:0 20px 70px rgba(0,0,0,.45);
+}
+.auth-logo { font-size:34px; text-align:center; margin-bottom:8px; }
+.auth-card h1 { font-size:22px; text-align:center; }
+.auth-subtitle { color:#94a3b8; font-size:13px; text-align:center; margin:8px 0 22px; }
+.auth-tabs { display:flex; margin-bottom:18px; border-bottom:1px solid #334155; }
+.auth-tab { flex:1; padding:11px; color:#94a3b8; background:none; border:0; cursor:pointer; }
+.auth-tab.active { color:white; border-bottom:2px solid #3b82f6; }
+.auth-card label { display:block; margin:13px 0 6px; color:#cbd5e1; font-size:13px; }
+.auth-card input { width:100%; padding:12px; border:1px solid #334155; border-radius:7px; background:#0f172a; color:white; }
+.auth-submit { width:100%; margin-top:20px; padding:13px; border:0; border-radius:8px; background:#2563eb; color:white; font-weight:700; cursor:pointer; }
+.auth-message { min-height:20px; margin-top:12px; font-size:13px; color:#fca5a5; line-height:1.5; }
+@media(max-width:800px) {
+ .auth-screen { inset:0; }
+ .account-actions { width:100%; justify-content:space-between; }
+ .user-email { overflow-wrap:anywhere; }
+}
+
+
+/* =====================================
+   MOBILE RESPONSIVE IMPROVEMENTS
+===================================== */
+
+@media (max-width: 800px) {
+
+    body {
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .topbar {
+        position: relative;
+        height: auto;
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .brand-title {
+        font-size: 20px;
+    }
+
+    .top-actions {
+        display: flex;
+        width: 100%;
+        gap: 8px;
+    }
+
+    .top-actions .btn {
+        flex: 1;
+        min-width: 0;
+        padding: 12px 7px;
+        font-size: 12px;
+    }
+
+    .main-container {
+        height: auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .map-section {
+        height: 48vh;
+        min-height: 300px;
+        width: 100%;
+    }
+
+    .map {
+        width: 100%;
+        height: 100%;
+    }
+
+    .side-panel {
+        width: 100%;
+        min-height: 350px;
+        overflow: visible;
+        border-left: none;
+        border-top: 1px solid #263247;
+    }
+
+    .panel-content {
+        padding: 14px;
+    }
+
+    .shop-card {
+        width: 100%;
+    }
+
+    .shop-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .shop-actions button {
+        min-height: 42px;
+    }
+
+    .modal-box {
+        width: 94vw;
+        max-height: 88vh;
+        padding: 18px;
+    }
+
+    .map-message {
+        left: 10px;
+        bottom: 10px;
+        max-width: 90%;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 400px) {
+
+    .brand-title {
+        font-size: 18px;
+    }
+
+    .top-actions .btn {
+        font-size: 11px;
+        padding: 10px 5px;
+    }
+
+    .shop-actions {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
