@@ -47,11 +47,25 @@ let currentLocation = null;
 
 let currentMarker = null;
 
+let liveLocationMarker = null;
+
+let liveAccuracyCircle = null;
+
+let liveLocationWatchId = null;
+
+let latestGPSPosition = null;
+
 let manualMarker = null;
 
 let selectingLocation = false;
 
 let temporaryLocation = null;
+
+let editLocationMode = false;
+
+let followMyLocation = false;
+
+let locateButton = null;
 
 let shopMarkers = [];
 
@@ -132,6 +146,7 @@ async function handleAuthSession(session) {
         const appHeader = document.getElementById("appHeader");
 
     if (!currentUser) {
+        stopLiveLocationTracking();
         shops = [];
         renderShops();
         loadAllMarkers();
@@ -148,6 +163,7 @@ async function handleAuthSession(session) {
     logoutBtn.classList.remove("hidden");
     userEmail.textContent = currentUser.email || "Signed in";
     await loadShopsFromCloud();
+    startLiveLocationTracking();
 
     if (navigator.onLine) {
     await syncPendingShops();
@@ -324,6 +340,28 @@ selectLocationBtn.addEventListener(
     }
 );
 
+// ==========================================
+// EDIT SHOP LOCATION BUTTON
+// ==========================================
+
+const editLocationBtn =
+    document.getElementById("editLocationBtn");
+
+editLocationBtn.addEventListener("click", function () {
+
+    editLocationMode = true;
+    selectingLocation = true;
+
+    shopModal.classList.add("hidden");
+
+    mapMessage.textContent =
+        "📍 Select the new location on the map";
+
+    mapMessage.style.background =
+        "rgba(37, 99, 235, 0.95)";
+
+});
+
 
 // ==========================================
 // MAP CLICK
@@ -393,12 +431,34 @@ map.on(
             "rgba(22, 163, 74, 0.95)";
 
 
-        // Open modal
+        // Check whether editing an existing shop location
+        if (editLocationMode) {
 
-        openShopModal(
-            "manual",
-            temporaryLocation
-        );
+        setLocationFields(lat, lng, null);
+
+    document.getElementById("accuracyBox").textContent =
+        "📍 New location selected. Click Update Shop to save.";
+
+    saveShopBtn.disabled = false;
+
+    editLocationMode = false;
+
+    shopModal.classList.remove("hidden");
+
+    mapMessage.textContent =
+        "✅ New shop location selected";
+
+    mapMessage.style.background =
+        "rgba(22, 163, 74, 0.95)";
+
+    return;
+    }
+
+   // Normal Add Shop process
+    openShopModal(
+    "manual",
+    temporaryLocation
+    );
 
     }
 );
@@ -409,6 +469,10 @@ map.on(
 // ==========================================
 
 function resetModalState() {
+
+    editLocationBtn.classList.add("hidden");
+
+    editLocationMode = false;
 
     shopForm.removeAttribute("data-editing-id");
 
@@ -589,11 +653,9 @@ function getGPSLocation() {
             if (
                 error.code === 1
             ) {
-
                 alert(
                     "Location permission denied. Please allow location access."
                 );
-
             }
 
             else if (
@@ -627,6 +689,191 @@ function getGPSLocation() {
     );
 
 }
+
+
+// ==========================================
+// LIVE CURRENT LOCATION - GOOGLE MAPS STYLE
+// ==========================================
+
+const liveLocationIcon = L.divIcon({
+    className: "live-location-icon",
+    html: `
+        <div style="
+            width:20px;
+            height:20px;
+            background:#4285F4;
+            border:3px solid white;
+            border-radius:50%;
+            box-shadow:0 1px 6px rgba(0,0,0,0.5);
+        "></div>
+    `,
+    iconSize: [26, 26],
+    iconAnchor: [13, 13]
+});
+
+function updateLiveLocation(position) {
+    const lat = position.coords.latitude;
+    const lng = position.coords.longitude;
+    const accuracy = position.coords.accuracy;
+
+    latestGPSPosition = { lat, lng, accuracy };
+
+    currentLocation = { lat, lng };
+
+    const location = [lat, lng];
+
+    // Create or update blue dot
+    if (!liveLocationMarker) {
+        liveLocationMarker = L.marker(location, {
+            icon: liveLocationIcon,
+            zIndexOffset: 1000,
+            interactive: false
+        }).addTo(map);
+    } else {
+        liveLocationMarker.setLatLng(location);
+    }
+
+    // Create or update accuracy circle
+    if (!liveAccuracyCircle) {
+        liveAccuracyCircle = L.circle(location, {
+            radius: accuracy,
+            color: "#4285F4",
+            weight: 0.1,
+            fillColor: "#4285F4",
+            fillOpacity: 0.1,
+        }).addTo(map);
+    } else {
+        liveAccuracyCircle.setLatLng(location);
+        liveAccuracyCircle.setRadius(accuracy);
+    }
+
+    // Automatically follow current GPS location
+    if (followMyLocation) {
+    map.panTo(location, {
+        animate: true,
+        duration: 0.5
+    });
+    }
+
+    console.log("Live GPS updated:", lat, lng, accuracy);
+}
+
+// Start continuous GPS tracking
+function startLiveLocationTracking() {
+    if (!navigator.geolocation) {
+        mapMessage.textContent = "GPS is not supported.";
+        return;
+    }
+
+    if (liveLocationWatchId !== null) return;
+
+    mapMessage.textContent = "📡 Connecting to GPS...";
+
+    liveLocationWatchId = navigator.geolocation.watchPosition(
+        updateLiveLocation,
+        function(error) {
+            console.error("Live GPS error:", error);
+
+            if (error.code === 1) {
+                mapMessage.textContent =
+                    "⚠️ Location permission denied.";
+            } else if (error.code === 2) {
+                mapMessage.textContent =
+                    "⚠️ GPS location unavailable.";
+            } else if (error.code === 3) {
+                mapMessage.textContent =
+                    "⚠️ GPS timeout. Waiting for location...";
+            }
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 30000,
+            maximumAge: 1000
+        }
+    );
+}
+
+// Stop GPS tracking
+function stopLiveLocationTracking() {
+    if (liveLocationWatchId !== null) {
+        navigator.geolocation.clearWatch(liveLocationWatchId);
+        liveLocationWatchId = null;
+    }
+}
+
+// Move map to current location
+function goToMyLocation() {
+    if (latestGPSPosition) {
+        followMyLocation = true;
+
+        map.setView(
+            [latestGPSPosition.lat, latestGPSPosition.lng],
+            18
+        );
+
+        updateLocateButtonUI();
+    } else {
+        mapMessage.textContent = "📡 Waiting for your GPS location...";
+        startLiveLocationTracking();
+    }
+}
+
+function updateLocateButtonUI() {
+    if (!locateButton) return;
+
+    locateButton.style.background = followMyLocation
+        ? "#4285F4"
+        : "#ffffff";
+
+    locateButton.style.color = followMyLocation
+        ? "#ffffff"
+        : "#4285F4";
+
+    locateButton.title = followMyLocation
+        ? "Live location follow is ON"
+        : "Go to my current location";
+}
+
+// Add Google Maps style location button
+const locateControl = L.control({ position: "bottomright" });
+
+locateControl.onAdd = function() {
+    const button = L.DomUtil.create("button", "locate-me-button");
+    locateButton = button;
+
+    button.type = "button";
+    button.title = "Go to my current location";
+    button.innerHTML = "◎";
+
+    button.style.cssText = `
+        width:42px;
+        height:42px;
+        background:white;
+        border:2px solid #ddd;
+        border-radius:50%;
+        font-size:27px;
+        color:#4285F4;
+        cursor:pointer;
+        box-shadow:0 2px 6px rgba(0,0,0,0.3);
+    `;
+
+    L.DomEvent.disableClickPropagation(button);
+
+    L.DomEvent.on(button, "click", goToMyLocation);
+
+    return button;
+};
+
+locateControl.addTo(map);
+
+
+
+// Stop following when user manually moves the map
+map.on("dragstart", function() {
+    followMyLocation = false;
+    updateLocateButtonUI();
+});
+
 
 
 // ==========================================
@@ -989,152 +1236,117 @@ shopForm.addEventListener(
 // RENDER SHOP LIST
 // ==========================================
 
-function renderShops() {
 
+function renderShops() {
     shopList.innerHTML = "";
 
+    shopCount.textContent = shops.length;
 
-    shopCount.textContent =
-        shops.length;
-
-
-    if (
-        shops.length === 0
-    ) {
-
-        shopList.innerHTML =
-            `
+    if (shops.length === 0) {
+        shopList.innerHTML = `
             <div class="empty">
                 🏪 No shops saved yet.
             </div>
-            `;
-
+        `;
         return;
     }
 
+    shops.forEach(function (shop) {
+        const card = document.createElement("details");
+        card.className = "shop-card shop-dropdown";
 
-    shops.forEach(
-        function (shop) {
+        const lat = Number(shop.lat);
+        const lng = Number(shop.lng);
 
-            const card =
-                document.createElement(
-                    "div"
-                );
-
-
-            card.className =
-                "shop-card";
-
-
-            card.innerHTML =
-                `
-                <div class="shop-name">
+        card.innerHTML = `
+            <summary class="shop-summary">
+                <span class="shop-summary-name">
                     🏪 ${escapeHTML(shop.name)}
-                </div>
+                </span>
+                <span class="shop-arrow">⌄</span>
+            </summary>
 
+            <div class="shop-dropdown-content">
                 <div class="shop-info">
-
                     👤 ${escapeHTML(shop.owner || "No owner")}
                     <br>
-
                     📞 ${escapeHTML(shop.phone || "No phone")}
                     <br>
-
-                    📍 ${shop.lat.toFixed(6)},
-                    ${shop.lng.toFixed(6)}
+                    📍 ${lat.toFixed(6)}, ${lng.toFixed(6)}
                     <br>
-
-                    🟡 ${shop.status}
-
+                    🟡 ${escapeHTML(shop.status || "Pending")}
+                    ${shop.notes ? `
+                        <br>
+                        📝 ${escapeHTML(shop.notes)}
+                    ` : ""}
                 </div>
 
                 <div class="shop-actions">
+                    <button class="view-btn"
+                        onclick="viewShop('${shop.id}')">
+                        📍 View
+                    </button>
 
-                <button
-                class="view-btn"
-                onclick="viewShop('${shop.id}')"
-                >
-                📍 View
-                </button>
+                    <button class="route-btn"
+                        onclick="navigateToShop('${shop.id}')">
+                        🧭 Route
+                    </button>
 
-                <button
-                class="route-btn"
-                onclick="navigateToShop('${shop.id}')"
-                >
-                🧭 Route
-                </button>
+                    <button class="edit-btn"
+                        onclick="editShop('${shop.id}')">
+                        ✏️ Edit
+                    </button>
 
-                <button
-                class="edit-btn"
-                onclick="editShop('${shop.id}')"
-                >
-                ✏️ Edit
-                </button>
-
-                <button
-                class="delete-btn"
-                onclick="deleteShop('${shop.id}')"
-                >
-                🗑️ Delete
-                </button>
-
+                    <button class="delete-btn"
+                        onclick="deleteShop('${shop.id}')">
+                        🗑️ Delete
+                    </button>
                 </div>
-                `;
+            </div>
+        `;
 
-            shopList.appendChild(
-                card
-            );
-
-        }
-    );
-
+        shopList.appendChild(card);
+    });
 }
+
 
 
 // ==========================================
 // ADD SHOP MARKER
 // ==========================================
 
-function addShopMarker(
-    shop
-) {
 
-    const marker =
-        L.marker(
-            [
-                shop.lat,
-                shop.lng
-            ]
-        )
-        .addTo(map);
+function addShopMarker(shop) {
 
+    const marker = L.marker([
+        shop.lat,
+        shop.lng
+    ]).addTo(map);
 
-    marker.bindPopup(
-        `
-        <b>🏪 ${escapeHTML(shop.name)}</b>
-        <br><br>
-        👤 ${escapeHTML(shop.owner || "-")}
-        <br>
-        📞 ${escapeHTML(shop.phone || "-")}
-        <br><br>
+    marker.bindPopup(`
+        <div class="shop-popup">
+            <b>🏪 ${escapeHTML(shop.name)}</b>
+            <br><br>
+            👤 ${escapeHTML(shop.owner || "-")}
+            <br>
+            📞 ${escapeHTML(shop.phone || "-")}
+            <br><br>
 
-        <button
-            onclick="navigateToShop(${shop.id})"
-        >
-            🧭 Route
-        </button>
-        `
-    );
+            <button
+                type="button"
+                class="route-popup-btn"
+                onclick="navigateToShop('${String(shop.id)}')">
+                🧭 Route
+            </button>
+        </div>
+    `);
 
-
-    shopMarkers.push(
-        {
-            id: shop.id,
-            marker: marker
-        }
-    );
-
+    shopMarkers.push({
+        id: shop.id,
+        marker: marker
+    });
 }
+
 
 
 // ==========================================
@@ -1419,6 +1631,9 @@ function editShop(id) {
     // Open modal
     shopModal.classList.remove("hidden");
 
+    // Show Edit Location button only while editing
+    editLocationBtn.classList.remove("hidden");
+
     // Change save button text
     saveShopBtn.textContent =
         "💾 Update Shop";
@@ -1429,8 +1644,22 @@ function editShop(id) {
 }
 
 
+
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
+
+        // Service Workers require HTTPS or localhost
+        if (
+            location.protocol !== "https:" &&
+            location.hostname !== "localhost" &&
+            location.hostname !== "127.0.0.1"
+        ) {
+            console.warn(
+                "Service Worker skipped: HTTPS or localhost required."
+            );
+            return;
+        }
+
         navigator.serviceWorker.register("./service-worker.js")
             .then(registration => {
                 console.log(
@@ -1446,3 +1675,577 @@ if ("serviceWorker" in navigator) {
             });
     });
 }
+
+
+// ==========================================
+// PROFESSIONAL ROUTE PLANNER
+// ==========================================
+
+let selectedRouteShops = [];
+let optimizedRoute = [];
+let routeLine = null;
+let activeSavedRouteId = null;
+
+const shopTab = document.getElementById("shopTab");
+const routeTab = document.getElementById("routeTab");
+
+const shopPanel = document.getElementById("shopList");
+const routePanel = document.getElementById("routePanel");
+
+const routeDate = document.getElementById("routeDate");
+const routeShopSelection = document.getElementById("routeShopSelection");
+const routeStops = document.getElementById("routeStops");
+const savedRoutesBox = document.getElementById("savedRoutes");
+
+const routeShopCount = document.getElementById("routeShopCount");
+const routeDistance = document.getElementById("routeDistance");
+const routeTime = document.getElementById("routeTime");
+
+const optimizeRouteBtn = document.getElementById("optimizeRouteBtn");
+const saveRouteBtn = document.getElementById("saveRouteBtn");
+const startRouteBtn = document.getElementById("startRouteBtn");
+
+const routeToday = new Date();
+routeDate.value =
+    `${routeToday.getFullYear()}-${String(routeToday.getMonth() + 1).padStart(2, "0")}-${String(routeToday.getDate()).padStart(2, "0")}`;
+
+
+// TAB SWITCHING
+shopTab.addEventListener("click", () => {
+    shopPanel.classList.remove("hidden");
+    routePanel.classList.add("hidden");
+
+    shopTab.classList.add("active");
+    routeTab.classList.remove("active");
+
+    document.querySelector(".panel-title").classList.remove("hidden");
+});
+
+routeTab.addEventListener("click", () => {
+    shopPanel.classList.add("hidden");
+    routePanel.classList.remove("hidden");
+
+    shopTab.classList.remove("active");
+    routeTab.classList.add("active");
+
+    document.querySelector(".panel-title").classList.add("hidden");
+
+    renderRouteShopSelection();
+    renderSavedRoutes();
+});
+
+
+// USER-SPECIFIC LOCAL STORAGE KEY
+function getRouteStorageKey() {
+    return `savedRoutes_${currentUser?.id || "guest"}`;
+}
+
+function getSavedRoutes() {
+    try {
+        return JSON.parse(
+            localStorage.getItem(getRouteStorageKey()) || "[]"
+        );
+    } catch {
+        return [];
+    }
+}
+
+
+// SHOW ALL SHOPS FOR SELECTION
+function renderRouteShopSelection() {
+    routeShopSelection.innerHTML = "";
+
+    if (!shops.length) {
+        routeShopSelection.textContent = "No shops available.";
+        return;
+    }
+
+    shops.forEach(shop => {
+        const row = document.createElement("label");
+        row.className = "route-shop-item";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = String(shop.id);
+        checkbox.checked = selectedRouteShops.includes(String(shop.id));
+
+        checkbox.addEventListener("change", () => {
+            const id = String(shop.id);
+
+            if (checkbox.checked) {
+                if (!selectedRouteShops.includes(id)) {
+                    selectedRouteShops.push(id);
+                }
+            } else {
+                selectedRouteShops =
+                    selectedRouteShops.filter(item => item !== id);
+            }
+
+            updateRouteStats();
+        });
+
+        const name = document.createElement("span");
+        name.textContent = shop.name;
+
+        row.append(checkbox, name);
+        routeShopSelection.appendChild(row);
+    });
+
+    updateRouteStats();
+}
+
+
+// DISTANCE BETWEEN TWO GPS POINTS
+function getDistanceKm(a, b) {
+    const earthRadius = 6371;
+
+    const toRad = value => value * Math.PI / 180;
+
+    const lat1 = toRad(Number(a.lat));
+    const lat2 = toRad(Number(b.lat));
+
+    const deltaLat = toRad(Number(b.lat) - Number(a.lat));
+    const deltaLng = toRad(Number(b.lng) - Number(a.lng));
+
+    const value =
+        Math.sin(deltaLat / 2) ** 2 +
+        Math.cos(lat1) * Math.cos(lat2) *
+        Math.sin(deltaLng / 2) ** 2;
+
+    return earthRadius * 2 *
+        Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+}
+
+
+// REAL ROAD ROUTE USING OSRM
+let roadRouteData = null;
+let isRouting = false;
+
+async function calculateRealRoadRoute(route) {
+    if (route.length < 2) {
+        alert("Please select at least two shops.");
+        return null;
+    }
+
+    const coordinates = route.map(shop =>
+        `${Number(shop.lng)},${Number(shop.lat)}`
+    ).join(";");
+
+    const url =
+        `https://router.project-osrm.org/route/v1/driving/${coordinates}` +
+        `?overview=full&geometries=geojson&steps=false`;
+
+    try {
+        isRouting = true;
+        routeDistance.textContent = "Calculating...";
+        routeTime.textContent = "Calculating...";
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Routing server unavailable.");
+        }
+
+        const data = await response.json();
+
+        if (data.code !== "Ok" || !data.routes.length) {
+            throw new Error("Road route not found.");
+        }
+
+        const result = data.routes[0];
+
+        roadRouteData = {
+            distance: result.distance,
+            duration: result.duration,
+            geometry: result.geometry.coordinates
+        };
+
+        routeDistance.textContent =
+            (result.distance / 1000).toFixed(2) + " km";
+
+        const minutes = Math.round(result.duration / 60);
+
+        routeTime.textContent = minutes + " min";
+
+        drawRouteOnMap();
+
+        return roadRouteData;
+
+    } catch (error) {
+        console.error("Road routing error:", error);
+
+        alert(
+            "Unable to calculate road route. Please check your internet connection."
+        );
+
+        return null;
+
+    } finally {
+        isRouting = false;
+    }
+}
+
+
+// UPDATE ROUTE STATISTICS
+function updateRouteStats() {
+    const selected = shops.filter(shop =>
+        selectedRouteShops.includes(String(shop.id))
+    );
+
+    routeShopCount.textContent = selected.length;
+
+    const distance = calculateRouteDistance(
+        optimizedRoute.length ? optimizedRoute : selected
+    );
+
+    routeDistance.textContent = distance.toFixed(1) + " km";
+
+    // Rough estimate: 25 km/h average speed
+    routeTime.textContent =
+        Math.round((distance / 25) * 60) + " min";
+}
+
+
+// NEAREST-NEIGHBOUR ROUTE OPTIMIZATION
+function optimizeSelectedRoute() {
+    const remaining = shops.filter(shop =>
+        selectedRouteShops.includes(String(shop.id))
+    );
+
+    if (remaining.length < 2) {
+        alert("Please select at least two shops.");
+        return;
+    }
+
+    // Start from the current GPS position when available.
+    // Otherwise start from the first selected shop.
+    let current = latestGPSPosition
+    ? { lat: latestGPSPosition.lat, lng: latestGPSPosition.lng }
+    : remaining.shift();
+
+    const result = [];
+
+    if (!latestGPSPosition) {
+    result.push(current);
+    }
+
+    while (remaining.length) {
+        let nearestIndex = 0;
+        let nearestDistance = Infinity;
+
+        remaining.forEach((shop, index) => {
+            const distance = getDistanceKm(current, shop);
+
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestIndex = index;
+            }
+        });
+
+        const nextShop = remaining.splice(nearestIndex, 1)[0];
+
+        result.push(nextShop);
+        current = nextShop;
+    }
+
+    optimizedRoute = result;
+
+    renderRouteStops();
+    updateRouteStats();
+    drawRouteOnMap();
+}
+
+
+// DISPLAY ROUTE STOPS
+function renderRouteStops() {
+    routeStops.innerHTML = "";
+
+    if (!optimizedRoute.length) {
+        routeStops.textContent = "No route created yet.";
+        return;
+    }
+
+    optimizedRoute.forEach((shop, index) => {
+        const row = document.createElement("div");
+        row.className = "route-stop";
+
+        const visited = shop.routeVisited === true;
+
+        row.innerHTML = `
+            <strong>${index + 1}. ${escapeHTML(shop.name)}</strong>
+            <label>
+                <input type="checkbox"
+                    ${visited ? "checked" : ""}
+                    data-route-shop="${escapeHTML(shop.id)}">
+                Visited
+            </label>
+        `;
+
+        const checkbox = row.querySelector("input");
+
+        checkbox.addEventListener("change", () => {
+            shop.routeVisited = checkbox.checked;
+            row.classList.toggle("visited", checkbox.checked);
+        });
+
+        row.classList.toggle("visited", visited);
+        routeStops.appendChild(row);
+    });
+}
+
+
+// DRAW REAL ROAD ROUTE ON LEAFLET MAP
+function drawRouteOnMap() {
+
+    if (routeLine) {
+        map.removeLayer(routeLine);
+        routeLine = null;
+    }
+
+    if (!optimizedRoute.length) return;
+
+    let coordinates;
+
+    if (roadRouteData?.geometry?.length) {
+
+        coordinates = roadRouteData.geometry.map(point => [
+            point[1],
+            point[0]
+        ]);
+
+    } else {
+
+        coordinates = optimizedRoute.map(shop => [
+            Number(shop.lat),
+            Number(shop.lng)
+        ]);
+
+    }
+
+    routeLine = L.polyline(coordinates, {
+        color: "#2563eb",
+        weight: 6,
+        opacity: 0.9
+    }).addTo(map);
+
+    map.fitBounds(routeLine.getBounds(), {
+        padding: [40, 40]
+    });
+}
+
+
+// OPTIMIZE BUTTON
+optimizeRouteBtn.addEventListener("click", async () => {
+
+    if (isRouting) return;
+
+    roadRouteData = null;
+
+    optimizeSelectedRoute();
+
+    if (optimizedRoute.length >= 2) {
+        await calculateRealRoadRoute(optimizedRoute);
+    }
+
+});
+
+
+// SAVE ROUTE
+saveRouteBtn.addEventListener("click", () => {
+    if (!optimizedRoute.length) {
+        alert("Please optimize a route first.");
+        return;
+    }
+
+    const routes = getSavedRoutes();
+
+    const route = {
+        id: activeSavedRouteId || Date.now().toString(),
+        name: routeName.value.trim() || "Collection Route",
+        date: routeDate.value,
+        shopIds: optimizedRoute.map(shop => shop.id),
+        visitedIds: optimizedRoute
+            .filter(shop => shop.visited)
+            .map(shop => shop.id),
+        distanceMeters: roadRouteData?.distance ?? null,
+        durationSeconds: roadRouteData?.duration ?? null,
+        geometry: roadRouteData?.geometry ?? null,
+        createdAt: Date.now()
+    };
+
+    const existingIndex = routes.findIndex(
+        item => String(item.id) === String(route.id)
+    );
+
+    if (existingIndex >= 0) {
+        routes[existingIndex] = route;
+    } else {
+        routes.push(route);
+    }
+
+    localStorage.setItem(
+        `savedRoutes_${currentUser?.id || "guest"}`,
+        JSON.stringify(routes)
+    );
+
+    activeSavedRouteId = route.id;
+
+    renderSavedRoutes();
+
+    alert("Route saved successfully!");
+});
+
+
+// SHOW SAVED ROUTES
+function renderSavedRoutes() {
+    const routes = getSavedRoutes();
+
+    savedRoutesBox.innerHTML = "";
+
+    if (!routes.length) {
+        savedRoutesBox.innerHTML =
+            "<p>No saved routes yet.</p>";
+        return;
+    }
+
+    routes.sort((a, b) =>
+        (b.date || "").localeCompare(a.date || "") ||
+        (b.createdAt || 0) - (a.createdAt || 0)
+    );
+
+    let currentDate = "";
+
+    routes.forEach(route => {
+        const routeDateValue = route.date || "Unknown date";
+
+        if (routeDateValue !== currentDate) {
+            currentDate = routeDateValue;
+
+            const heading = document.createElement("h4");
+            heading.className = "saved-route-date";
+            heading.textContent = currentDate;
+
+            savedRoutesBox.appendChild(heading);
+        }
+
+        const shopIds = route.shopIds || [];
+        const visitedIds = route.visitedIds || [];
+
+        const item = document.createElement("div");
+        item.className = "saved-route-item";
+
+        const title = document.createElement("strong");
+        title.textContent = route.name || "Collection Route";
+
+        const details = document.createElement("p");
+        details.textContent =
+            `${shopIds.length} Shops | ` +
+            `${visitedIds.length} Visited | ` +
+            `${shopIds.length - visitedIds.length} Pending`;
+
+        const loadBtn = document.createElement("button");
+        loadBtn.textContent = "Load";
+
+        loadBtn.addEventListener("click", async () => {
+            const allShops = getAllShops();
+
+            optimizedRoute = shopIds
+                .map(id => allShops.find(shop =>
+                    String(shop.id) === String(id)
+                ))
+                .filter(Boolean)
+                .map(shop => ({
+                    ...shop,
+                    visited: visitedIds.some(id =>
+                        String(id) === String(shop.id)
+                    )
+                }));
+
+            selectedRouteShops = [...optimizedRoute];
+
+            routeDate.value = route.date || "";
+            routeName.value = route.name || "";
+
+            activeSavedRouteId = route.id;
+
+            roadRouteData = route.distanceMeters != null
+                ? {
+                    distance: route.distanceMeters,
+                    duration: route.durationSeconds,
+                    geometry: route.geometry || null
+                }
+                : null;
+
+            renderRouteShopSelection();
+            renderRouteStops();
+            updateRouteStats();
+
+            if (roadRouteData?.geometry?.length) {
+                drawRouteOnMap();
+            } else if (optimizedRoute.length >= 2) {
+                await calculateRealRoadRoute(optimizedRoute);
+            } else {
+                drawRouteOnMap();
+            }
+
+            alert("Route loaded successfully!");
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+
+        deleteBtn.addEventListener("click", () => {
+            if (!confirm("Delete this saved route?")) return;
+
+            const updatedRoutes = getSavedRoutes().filter(
+                item => String(item.id) !== String(route.id)
+            );
+
+            localStorage.setItem(
+                `savedRoutes_${currentUser?.id || "guest"}`,
+                JSON.stringify(updatedRoutes)
+            );
+
+            if (String(activeSavedRouteId) === String(route.id)) {
+                activeSavedRouteId = null;
+            }
+
+            renderSavedRoutes();
+        });
+
+        item.appendChild(title);
+        item.appendChild(details);
+        item.appendChild(loadBtn);
+        item.appendChild(deleteBtn);
+
+        savedRoutesBox.appendChild(item);
+    });
+}
+
+// START GOOGLE MAPS NAVIGATION
+startRouteBtn.addEventListener("click", () => {
+    if (!optimizedRoute.length) {
+        alert("Please create a route first.");
+        return;
+    }
+
+    const origin = optimizedRoute[0];
+    const destination = optimizedRoute[optimizedRoute.length - 1];
+
+    const waypoints = optimizedRoute
+        .slice(1, -1)
+        .map(shop => `${shop.lat},${shop.lng}`)
+        .join("|");
+
+    let url =
+        "https://www.google.com/maps/dir/?api=1" +
+        `&origin=${origin.lat},${origin.lng}` +
+        `&destination=${destination.lat},${destination.lng}` +
+        "&travelmode=driving";
+
+    if (waypoints) {
+        url += `&waypoints=${encodeURIComponent(waypoints)}`;
+    }
+
+    window.open(url, "_blank");
+});
