@@ -160,6 +160,77 @@
 
             </div>
 
+
+<!-- PROFESSIONAL ROUTE PLANNER -->
+<div id="routePanel" class="route-panel hidden">
+
+    <h3>🧭 Daily Route Planner</h3>
+
+    <div class="route-stats">
+        <div class="route-stat">
+            <strong id="routeShopCount">0</strong>
+            <span>Selected</span>
+        </div>
+
+        <div class="route-stat">
+            <strong id="routeDistance">0 km</strong>
+            <span>Distance</span>
+        </div>
+
+        <div class="route-stat">
+            <strong id="routeTime">0 min</strong>
+            <span>Est. Time</span>
+        </div>
+    </div>
+
+    <div class="route-date-row">
+        <label for="routeDate">Collection Date</label>
+        <input type="date" id="routeDate">
+    </div>
+
+    <div class="route-name-field">
+    <label for="routeName">Route Name</label>
+    <input
+        type="text"
+        id="routeName"
+        placeholder="Morning / Afternoon / Evening">
+    </div>
+
+    <h4>Select Shops</h4>
+
+    <div id="routeShopSelection" class="route-shop-selection">
+        Select shops to create a route.
+    </div>
+
+    <div class="route-buttons">
+        <button type="button" id="optimizeRouteBtn">
+            ⚡ Optimize Route
+        </button>
+
+        <button type="button" id="saveRouteBtn">
+            💾 Save Route
+        </button>
+
+        <button type="button" id="startRouteBtn">
+            🧭 Start Navigation
+        </button>
+    </div>
+
+    <h4>📍 Route Stops</h4>
+
+    <div id="routeStops" class="route-stops">
+        No route created yet.
+    </div>
+
+    <h4>📋 Saved Routes</h4>
+
+    <div id="savedRoutes" class="saved-routes">
+        No saved routes.
+    </div>
+
+    </div>
+
+
         </div>
 
     </aside>
@@ -260,11 +331,16 @@
 
             </div>
 
+            <button
+    type="button"
+    id="editLocationBtn"
+    class="btn location-btn hidden">
+    📍 Edit Location
+    </button>
+
 
             <div
-                id="accuracyBox"
-                class="accuracy"
-            >
+                id="accuracyBox"class="accuracy">
                 📡 Location: Waiting...
             </div>
 
