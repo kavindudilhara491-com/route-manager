@@ -1886,6 +1886,16 @@ async function calculateRealRoadRoute(route) {
     }
 }
 
+// CALCULATE STRAIGHT-LINE DISTANCE
+function calculateRouteDistance(route) {
+    let total = 0;
+
+    for (let i = 0; i < route.length - 1; i++) {
+        total += getDistanceKm(route[i], route[i + 1]);
+    }
+
+    return total;
+}
 
 // UPDATE ROUTE STATISTICS
 function updateRouteStats() {
@@ -1985,14 +1995,34 @@ function renderRouteStops() {
         const checkbox = row.querySelector("input");
 
         checkbox.addEventListener("change", () => {
-            shop.routeVisited = checkbox.checked;
-            row.classList.toggle("visited", checkbox.checked);
-        });
+        shop.routeVisited = checkbox.checked;
 
-        row.classList.toggle("visited", visited);
-        routeStops.appendChild(row);
+    row.classList.toggle("visited", checkbox.checked);
+
+    // Automatically update saved route history
+    if (activeSavedRouteId !== null) {
+        const routes = getSavedRoutes();
+
+        const savedRoute = routes.find(route =>
+            String(route.id) === String(activeSavedRouteId)
+        );
+
+        if (savedRoute) {
+            savedRoute.visitedIds = optimizedRoute
+                .filter(item => item.routeVisited)
+                .map(item => String(item.id));
+
+            localStorage.setItem(
+                getRouteStorageKey(),
+                JSON.stringify(routes)
+            );
+
+            renderSavedRoutes();
+        }
+    }
     });
 }
+)}
 
 
 // DRAW REAL ROAD ROUTE ON LEAFLET MAP
@@ -2066,8 +2096,8 @@ saveRouteBtn.addEventListener("click", () => {
         date: routeDate.value,
         shopIds: optimizedRoute.map(shop => shop.id),
         visitedIds: optimizedRoute
-            .filter(shop => shop.visited)
-            .map(shop => shop.id),
+        .filter(shop => shop.routeVisited)
+        .map(shop => String(shop.id)),
         distanceMeters: roadRouteData?.distance ?? null,
         durationSeconds: roadRouteData?.duration ?? null,
         geometry: roadRouteData?.geometry ?? null,
@@ -2148,7 +2178,7 @@ function renderSavedRoutes() {
         loadBtn.textContent = "Load";
 
         loadBtn.addEventListener("click", async () => {
-            const allShops = getAllShops();
+            const allShops = shops;
 
             optimizedRoute = shopIds
                 .map(id => allShops.find(shop =>
@@ -2157,12 +2187,14 @@ function renderSavedRoutes() {
                 .filter(Boolean)
                 .map(shop => ({
                     ...shop,
-                    visited: visitedIds.some(id =>
+                    routeVisited: visitedIds.some(id =>
                         String(id) === String(shop.id)
                     )
                 }));
 
-            selectedRouteShops = [...optimizedRoute];
+            selectedRouteShops = optimizedRoute.map(shop =>
+            String(shop.id)
+            );
 
             routeDate.value = route.date || "";
             routeName.value = route.name || "";
