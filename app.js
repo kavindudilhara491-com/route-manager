@@ -1693,6 +1693,7 @@ const shopPanel = document.getElementById("shopList");
 const routePanel = document.getElementById("routePanel");
 
 const routeDate = document.getElementById("routeDate");
+const routeName = document.getElementById("routeName");
 const routeShopSelection = document.getElementById("routeShopSelection");
 const routeStops = document.getElementById("routeStops");
 const savedRoutesBox = document.getElementById("savedRoutes");
