@@ -713,3 +713,325 @@ textarea {
     }
 }
 
+
+/* =========================================
+   SHOP DROPDOWN DESIGN
+========================================= */
+
+.shop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.shop-dropdown {
+    padding: 0;
+    overflow: hidden;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 9px;
+}
+
+.shop-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 15px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.shop-summary::-webkit-details-marker {
+    display: none;
+}
+
+.shop-summary-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shop-arrow {
+    flex-shrink: 0;
+    font-size: 23px;
+    color: #60a5fa;
+    transition: transform 0.2s ease;
+}
+
+.shop-dropdown[open] .shop-arrow {
+    transform: rotate(180deg);
+}
+
+.shop-dropdown-content {
+    padding: 0 15px 14px;
+    border-top: 1px solid #334155;
+}
+
+.shop-dropdown-content .shop-info {
+    padding-top: 10px;
+}
+
+.shop-dropdown-content .shop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.shop-dropdown-content .shop-actions button {
+    flex: 1 1 70px;
+}
+
+
+/* MAP POPUP ROUTE BUTTON */
+
+.route-popup-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 18px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.route-popup-btn:hover {
+    background: #1d4ed8;
+}
+
+.route-popup-btn:active {
+    transform: scale(0.96);
+}
+
+
+/* Small Shop Location Markers */
+.small-shop-marker {
+    background: transparent !important;
+    border: none !important;
+}
+
+.shop-pin-dot {
+    display: block;
+    width: 16px;
+    height: 16px;
+    background: #1688e8;
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+    margin: 5px;
+}
+
+
+/* ==========================================
+   PROFESSIONAL ROUTE PLANNER
+========================================== */
+
+.route-panel {
+    padding: 12px;
+}
+
+.route-panel h3 {
+    margin: 5px 0 15px;
+}
+
+.route-panel h4 {
+    margin: 18px 0 10px;
+}
+
+.route-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.route-stat {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 12px 5px;
+    text-align: center;
+}
+
+.route-stat strong,
+.route-stat span {
+    display: block;
+}
+
+.route-stat strong {
+    color: #1d4ed8;
+    font-size: 17px;
+}
+
+.route-stat span {
+    color: #475569;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.route-date-row {
+    display: grid;
+    gap: 7px;
+    margin: 12px 0;
+}
+
+.route-date-row input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.route-shop-selection {
+    display: grid;
+    gap: 7px;
+    max-height: 230px;
+    overflow-y: auto;
+}
+
+.route-shop-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.route-shop-item input {
+    width: 18px;
+    height: 18px;
+}
+
+.route-buttons {
+    display: grid;
+    gap: 9px;
+    margin-top: 15px;
+}
+
+.route-buttons button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.route-buttons button:active {
+    transform: scale(0.98);
+}
+
+.route-stop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.route-stop.visited {
+    background: #dcfce7;
+    border-color: #86efac;
+}
+
+.route-stop label {
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.saved-route-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.saved-route-item button {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+
+.saved-route-item button[data-delete-route] {
+    background: #dc2626;
+}
+
+@media (max-width: 600px) {
+    .route-panel {
+        padding: 8px;
+    }
+
+    .route-stat strong {
+        font-size: 15px;
+    }
+
+    .route-stop {
+        align-items: flex-start;
+    }
+}
+
+.route-name-field {
+    margin-bottom: 15px;
+}
+
+.route-name-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.route-name-field input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.saved-route-date {
+    margin: 18px 0 10px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #ddd;
+}
+
+.saved-route-item {
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+}
+
+.saved-route-item p {
+    margin: 7px 0;
+    font-size: 13px;
+}
+
+.saved-route-item button {
+    margin: 5px 5px 0 0;
+    padding: 7px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
