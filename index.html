@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,9 +29,10 @@
 
     <meta name="apple-mobile-web-app-capable" content="yes">
 
-    <meta name="apple-mobile-web-app-status-bar-style"
-    content="black-translucent">
-
+    <meta
+        name="apple-mobile-web-app-status-bar-style"
+        content="black-translucent"
+    >
 </head>
 
 <body>
@@ -39,7 +41,7 @@
 
     <div class="brand">
         <div class="brand-title">
-            📍  Route Manager
+            📍 Route Manager
         </div>
 
         <div class="brand-subtitle">
@@ -49,7 +51,13 @@
 
     <div class="account-actions">
         <span id="userEmail" class="user-email"></span>
-        <button id="logoutBtn" class="btn logout-btn hidden" type="button">Sign out</button>
+        <button
+            id="logoutBtn"
+            class="btn logout-btn hidden"
+            type="button"
+        >
+            Sign out
+        </button>
     </div>
 
     <div class="top-actions">
@@ -74,24 +82,80 @@
 
 
 <section id="authScreen" class="auth-screen">
+
     <div class="auth-card">
+
         <div class="auth-logo">📍</div>
+
         <h1>Collection Route Manager</h1>
-        <p class="auth-subtitle">Sign in to sync your shops across devices</p>
+
+        <p class="auth-subtitle">
+            Sign in to sync your shops across devices
+        </p>
+
         <div class="auth-tabs">
-            <button id="loginTab" class="auth-tab active" type="button">Login</button>
-            <button id="registerTab" class="auth-tab" type="button">Create account</button>
+
+            <button
+                id="loginTab"
+                class="auth-tab active"
+                type="button"
+            >
+                Login
+            </button>
+
+            <button
+                id="registerTab"
+                class="auth-tab"
+                type="button"
+            >
+                Create account
+            </button>
+
         </div>
+
         <form id="authForm">
+
             <label for="authEmail">Email</label>
-            <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+
+            <input
+                id="authEmail"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required
+            >
+
             <label for="authPassword">Password</label>
-            <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
-            <button id="authSubmit" class="auth-submit" type="submit">Login</button>
-            <p id="authMessage" class="auth-message" role="status"></p>
+
+            <input
+                id="authPassword"
+                type="password"
+                autocomplete="current-password"
+                minlength="6"
+                placeholder="At least 6 characters"
+                required
+            >
+
+            <button
+                id="authSubmit"
+                class="auth-submit"
+                type="submit"
+            >
+                Login
+            </button>
+
+            <p
+                id="authMessage"
+                class="auth-message"
+                role="status"
+            ></p>
+
         </form>
+
     </div>
+
 </section>
+
 
 <main id="appMain" class="main-container hidden">
 
@@ -138,6 +202,7 @@
         <div class="panel-content">
 
             <div class="panel-title">
+
                 <span>Shops</span>
 
                 <span
@@ -146,6 +211,7 @@
                 >
                     0
                 </span>
+
             </div>
 
 
@@ -161,75 +227,116 @@
             </div>
 
 
-<!-- PROFESSIONAL ROUTE PLANNER -->
-<div id="routePanel" class="route-panel hidden">
+            <!-- PROFESSIONAL ROUTE PLANNER -->
+            <div id="routePanel" class="route-panel hidden">
 
-    <h3>🧭 Daily Route Planner</h3>
+                <h3>🧭 Daily Route Planner</h3>
 
-    <div class="route-stats">
-        <div class="route-stat">
-            <strong id="routeShopCount">0</strong>
-            <span>Selected</span>
-        </div>
+                <div class="route-stats">
 
-        <div class="route-stat">
-            <strong id="routeDistance">0 km</strong>
-            <span>Distance</span>
-        </div>
+                    <div class="route-stat">
+                        <strong id="routeShopCount">0</strong>
+                        <span>Selected</span>
+                    </div>
 
-        <div class="route-stat">
-            <strong id="routeTime">0 min</strong>
-            <span>Est. Time</span>
-        </div>
-    </div>
+                    <div class="route-stat">
+                        <strong id="routeDistance">0 km</strong>
+                        <span>Distance</span>
+                    </div>
 
-    <div class="route-date-row">
-        <label for="routeDate">Collection Date</label>
-        <input type="date" id="routeDate">
-    </div>
+                    <div class="route-stat">
+                        <strong id="routeTime">0 min</strong>
+                        <span>Est. Time</span>
+                    </div>
 
-    <div class="route-name-field">
-    <label for="routeName">Route Name</label>
-    <input
-        type="text"
-        id="routeName"
-        placeholder="Morning / Afternoon / Evening">
-    </div>
+                </div>
 
-    <h4>Select Shops</h4>
 
-    <div id="routeShopSelection" class="route-shop-selection">
-        Select shops to create a route.
-    </div>
+                <div class="route-date-row">
 
-    <div class="route-buttons">
-        <button type="button" id="optimizeRouteBtn">
-            ⚡ Optimize Route
-        </button>
+                    <label for="routeDate">
+                        Collection Date
+                    </label>
 
-        <button type="button" id="saveRouteBtn">
-            💾 Save Route
-        </button>
+                    <input
+                        type="date"
+                        id="routeDate"
+                    >
 
-        <button type="button" id="startRouteBtn">
-            🧭 Start Navigation
-        </button>
-    </div>
+                </div>
 
-    <h4>📍 Route Stops</h4>
 
-    <div id="routeStops" class="route-stops">
-        No route created yet.
-    </div>
+                <div class="route-name-field">
 
-    <h4>📋 Saved Routes</h4>
+                    <label for="routeName">
+                        Route Name
+                    </label>
 
-    <div id="savedRoutes" class="saved-routes">
-        No saved routes.
-    </div>
+                    <input
+                        type="text"
+                        id="routeName"
+                        placeholder="Morning / Afternoon / Evening"
+                    >
 
-    </div>
+                </div>
 
+
+                <h4>Select Shops</h4>
+
+                <div
+                    id="routeShopSelection"
+                    class="route-shop-selection"
+                >
+                    Select shops to create a route.
+                </div>
+
+
+                <div class="route-buttons">
+
+                    <button
+                        type="button"
+                        id="optimizeRouteBtn"
+                    >
+                        ⚡ Optimize Route
+                    </button>
+
+                    <button
+                        type="button"
+                        id="saveRouteBtn"
+                    >
+                        💾 Save Route
+                    </button>
+
+                    <button
+                        type="button"
+                        id="startRouteBtn"
+                    >
+                        🧭 Start Navigation
+                    </button>
+
+                </div>
+
+
+                <h4>📍 Route Stops</h4>
+
+                <div
+                    id="routeStops"
+                    class="route-stops"
+                >
+                    No route created yet.
+                </div>
+
+
+                <h4>📋 Saved Routes</h4>
+
+                <div
+                    id="savedRoutes"
+                    class="saved-routes"
+                >
+                    No saved routes.
+                </div>
+
+            </div>
 
         </div>
 
@@ -267,9 +374,7 @@
 
         <form id="shopForm">
 
-            <label>
-                Shop Name *
-            </label>
+            <label>Shop Name *</label>
 
             <input
                 id="shopName"
@@ -279,9 +384,7 @@
             >
 
 
-            <label>
-                Owner Name
-            </label>
+            <label>Owner Name</label>
 
             <input
                 id="ownerName"
@@ -290,9 +393,7 @@
             >
 
 
-            <label>
-                Phone Number
-            </label>
+            <label>Phone Number</label>
 
             <input
                 id="phone"
@@ -301,9 +402,7 @@
             >
 
 
-            <label>
-                Notes
-            </label>
+            <label>Notes</label>
 
             <textarea
                 id="notes"
@@ -316,31 +415,31 @@
                 <div>
                     <span>Latitude</span>
 
-                    <strong id="latitude">
-                        -
-                    </strong>
+                    <strong id="latitude">-</strong>
                 </div>
 
                 <div>
                     <span>Longitude</span>
 
-                    <strong id="longitude">
-                        -
-                    </strong>
+                    <strong id="longitude">-</strong>
                 </div>
 
             </div>
 
+
             <button
-    type="button"
-    id="editLocationBtn"
-    class="btn location-btn hidden">
-    📍 Edit Location
-    </button>
+                type="button"
+                id="editLocationBtn"
+                class="btn location-btn hidden"
+            >
+                📍 Edit Location
+            </button>
 
 
             <div
-                id="accuracyBox"class="accuracy">
+                id="accuracyBox"
+                class="accuracy"
+            >
                 📡 Location: Waiting...
             </div>
 
@@ -361,15 +460,62 @@
 
 
 <!-- Leaflet JS -->
-<script
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
-</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <!-- Supabase client -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <!-- Our JS -->
 <script src="app.js"></script>
+
+
+<!-- PWA SERVICE WORKER AUTO UPDATE -->
+<script>
+if ("serviceWorker" in navigator) {
+
+    let refreshing = false;
+
+    // Reload only when an existing controller is replaced
+    navigator.serviceWorker.addEventListener(
+        "controllerchange",
+        () => {
+            if (refreshing) return;
+
+            refreshing = true;
+            window.location.reload();
+        }
+    );
+
+    window.addEventListener("load", async () => {
+
+        try {
+
+            const registration =
+                await navigator.serviceWorker.register(
+                    "./service-worker.js",
+                    {
+                        updateViaCache: "none"
+                    }
+                );
+
+            // Check for a new version whenever the app opens
+            await registration.update();
+
+            console.log("Service Worker registered successfully.");
+
+        } catch (error) {
+
+            console.error(
+                "Service Worker registration failed:",
+                error
+            );
+
+        }
+
+    });
+
+}
+</script>
 
 </body>
 </html>
