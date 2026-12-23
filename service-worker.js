@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "collection-route-manager-v1";
+const CACHE_NAME = "collection-route-manager-v2";
 
 const APP_FILES = [
     "./",
@@ -30,29 +29,57 @@ self.addEventListener("activate", event => {
                     .filter(key => key !== CACHE_NAME)
                     .map(key => caches.delete(key))
             )
-        )
+        ).then(() => self.clients.claim())
     );
-
-    self.clients.claim();
 });
 
-// Fetch
+// Fetch - Network First
 self.addEventListener("fetch", event => {
-    const url = new URL(event.request.url);
+    const request = event.request;
+    const url = new URL(request.url);
 
-    // Only cache same-origin GET requests
+    // Only handle same-origin GET requests
     if (url.origin !== self.location.origin) return;
-    if (event.request.method !== "GET") return;
+    if (request.method !== "GET") return;
 
     // Never cache Supabase API/Auth requests
     if (
         url.pathname.includes("/rest/v1/") ||
         url.pathname.includes("/auth/v1/")
-    ) return;
+    ) {
+        return;
+    }
 
     event.respondWith(
-        caches.match(event.request).then(cached => {
-            return cached || fetch(event.request);
-        })
+        fetch(request)
+            .then(response => {
+                if (response && response.ok) {
+                    const responseClone = response.clone();
+
+                    caches.open(CACHE_NAME).then(cache => {
+                        cache.put(request, responseClone);
+                    });
+                }
+
+                return response;
+            })
+            .catch(() => {
+                return caches.match(request).then(cachedResponse => {
+                    if (cachedResponse) {
+                        return cachedResponse;
+                    }
+
+                    if (request.mode === "navigate") {
+                        return caches.match("./index.html");
+                    }
+
+                    return new Response("Offline - Resource unavailable", {
+                        status: 503,
+                        headers: {
+                            "Content-Type": "text/plain"
+                        }
+                    });
+                });
+            })
     );
 });
